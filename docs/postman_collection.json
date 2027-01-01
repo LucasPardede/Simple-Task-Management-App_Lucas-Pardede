@@ -1,0 +1,1060 @@
+{
+  "info": {
+    "name": "Simple Task Management App API",
+    "_postman_id": "a9c4b2e1-7f3d-4c8a-9b1e-2d6f8a1c3e50",
+    "description": "Koleksi Postman v2.1 lengkap untuk Simple Task Management App (Moonlay Technologies Technical Test). Jalankan request 'Auth -> Login' terlebih dahulu untuk menyimpan JWT access_token secara otomatis ke collection variable `token`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "description": "Endpoint publik untuk memverifikasi status backend FastAPI dan koneksi PostgreSQL.",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Mengecek status server backend dan koneksi aktif ke database PostgreSQL (SELECT 1)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Connected",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/health",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "health"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"ok\",\n  \"database\": \"connected\"\n}"
+            },
+            {
+              "name": "503 Service Unavailable - DB Disconnected",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/health",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "health"
+                  ]
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Backend berjalan, tetapi koneksi ke PostgreSQL gagal.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "description": "Autentikasi pengguna menggunakan email & password dengan JWT Bearer token.",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData.access_token) {",
+                  "    pm.collectionVariables.set('token', jsonData.access_token);",
+                  "    console.log('JWT access_token berhasil disimpan ke collection variable token.');",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"andi@moonlay.test\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Validasi email dan password. Jika valid, mengembalikan JWT access_token dan otomatis menyimpannya ke collection variable `token`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Login Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"andi@moonlay.test\",\n  \"password\": \"password123\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZW1haWwiOiJhbmRpQG1vb25sYXkudGVzdCIsImlhdCI6MTczNTcwMDAwMCwiZXhwIjoxNzM1Nzg2NDAwfQ.example-signature\",\n  \"token_type\": \"bearer\",\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Andi Pratama\",\n    \"email\": \"andi@moonlay.test\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized - Invalid Credentials",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"andi@moonlay.test\",\n  \"password\": \"salahpassword\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Email atau password salah.\"\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Validation Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"bukan-email\",\n  \"password\": \"\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"email: value is not a valid email address: An email address must have an @-sign.; password: String should have at least 1 character\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Mengembalikan profil pengguna aktif berdasarkan JWT Bearer token."
+          },
+          "response": [
+            {
+              "name": "200 OK - Current User",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/auth/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"name\": \"Andi Pratama\",\n  \"email\": \"andi@moonlay.test\"\n}"
+            },
+            {
+              "name": "401 Unauthorized - Missing or Invalid Token",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/auth/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Header Authorization Bearer token wajib disertakan.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "description": "Daftar pengguna untuk kebutuhan dropdown assignee pada form task.",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Mengambil daftar seluruh user (id, name, email) terurut berdasarkan name ASC tanpa password_hash."
+          },
+          "response": [
+            {
+              "name": "200 OK - Users List",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/users",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Andi Pratama\",\n    \"email\": \"andi@moonlay.test\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Budi Santoso\",\n    \"email\": \"budi@moonlay.test\"\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Citra Lestari\",\n    \"email\": \"citra@moonlay.test\"\n  },\n  {\n    \"id\": 4,\n    \"name\": \"Dina Wijaya\",\n    \"email\": \"dina@moonlay.test\"\n  }\n]"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/users",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Token autentikasi tidak valid.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "description": "Endpoint CRUD lengkap untuk manajemen task beserta filter status, assignee_id, dan pencarian judul.",
+      "item": [
+        {
+          "name": "List Tasks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/tasks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Todo",
+                  "description": "Opsional: Todo | In Progress | Done",
+                  "disabled": true
+                },
+                {
+                  "key": "assignee_id",
+                  "value": "1",
+                  "description": "Opsional: filter berdasarkan ID assignee",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "JWT",
+                  "description": "Opsional: pencarian parsial judul task (case-insensitive)",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Mengambil seluruh task lengkap dengan assignee_name (diurutkan deadline ASC, id DESC)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Tasks List",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/tasks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 4,\n    \"title\": \"Review Dokumentasi Postman Collection\",\n    \"description\": \"Lengkapi saved example responses untuk skenario sukses dan error (401, 404, 422).\",\n    \"status\": \"Todo\",\n    \"deadline\": \"2027-01-01\",\n    \"assignee_id\": 4,\n    \"assignee_name\": \"Dina Wijaya\",\n    \"created_at\": \"2027-01-01T05:00:00Z\",\n    \"updated_at\": \"2027-01-01T05:00:00Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Task by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/tasks/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "1"
+              ]
+            },
+            "description": "Mengambil detail satu task lengkap dengan assignee_name."
+          },
+          "response": [
+            {
+              "name": "200 OK - Task Detail",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"title\": \"Integrasi Endpoint Login JWT\",\n  \"description\": \"Hubungkan form login frontend dengan endpoint POST /api/auth/login dan simpan token secara aman.\",\n  \"status\": \"Done\",\n  \"deadline\": \"2026-12-29\",\n  \"assignee_id\": 1,\n  \"assignee_name\": \"Andi Pratama\",\n  \"created_at\": \"2027-01-01T05:00:00Z\",\n  \"updated_at\": \"2027-01-01T05:00:00Z\"\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/9999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "9999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Task dengan id 9999 tidak ditemukan.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Task",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Buat Unit Test Endpoint Tasks\",\n  \"description\": \"Tambahkan pengujian otomatis untuk validasi CRUD task dan auth JWT.\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2027-01-05\",\n  \"assignee_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/tasks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ]
+            },
+            "description": "Membuat task baru. Validasi title tidak kosong, status (Todo | In Progress | Done), deadline (YYYY-MM-DD), dan assignee_id jika diisi harus ada di database."
+          },
+          "response": [
+            {
+              "name": "201 Created - Task Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Buat Unit Test Endpoint Tasks\",\n  \"description\": \"Tambahkan pengujian otomatis untuk validasi CRUD task dan auth JWT.\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2027-01-05\",\n  \"assignee_id\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/tasks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 11,\n  \"title\": \"Buat Unit Test Endpoint Tasks\",\n  \"description\": \"Tambahkan pengujian otomatis untuk validasi CRUD task dan auth JWT.\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2027-01-05\",\n  \"assignee_id\": 1,\n  \"assignee_name\": \"Andi Pratama\",\n  \"created_at\": \"2027-01-01T05:15:00Z\",\n  \"updated_at\": \"2027-01-01T05:15:00Z\"\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Invalid Input",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"   \",\n  \"status\": \"Unknown\",\n  \"deadline\": \"05-01-2027\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/tasks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks"
+                  ]
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"title: Value error, Judul task tidak boleh kosong.; status: Input should be 'Todo', 'In Progress' or 'Done'; deadline: Input should be a valid date or datetime, input is too short\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Task (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Buat Unit Test Endpoint Tasks (Updated)\",\n  \"description\": \"Tambahkan skenario edge case untuk filter dan pencarian.\",\n  \"status\": \"In Progress\",\n  \"deadline\": \"2027-01-06\",\n  \"assignee_id\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/tasks/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "1"
+              ]
+            },
+            "description": "Update penuh data task dan memperbarui timestamp updated_at."
+          },
+          "response": [
+            {
+              "name": "200 OK - Task Updated",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Buat Unit Test Endpoint Tasks (Updated)\",\n  \"description\": \"Tambahkan skenario edge case untuk filter dan pencarian.\",\n  \"status\": \"In Progress\",\n  \"deadline\": \"2027-01-06\",\n  \"assignee_id\": 2\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"title\": \"Buat Unit Test Endpoint Tasks (Updated)\",\n  \"description\": \"Tambahkan skenario edge case untuk filter dan pencarian.\",\n  \"status\": \"In Progress\",\n  \"deadline\": \"2027-01-06\",\n  \"assignee_id\": 2,\n  \"assignee_name\": \"Budi Santoso\",\n  \"created_at\": \"2027-01-01T05:00:00Z\",\n  \"updated_at\": \"2027-01-01T05:25:00Z\"\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/9999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "9999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Task dengan id 9999 tidak ditemukan.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Patch Task Status (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Done\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/tasks/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "1"
+              ]
+            },
+            "description": "Update parsial task (misalnya hanya mengubah status dari dropdown tabel). Timestamp updated_at selalu diperbarui."
+          },
+          "response": [
+            {
+              "name": "200 OK - Status Patched",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"Done\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"title\": \"Integrasi Endpoint Login JWT\",\n  \"description\": \"Hubungkan form login frontend dengan endpoint POST /api/auth/login dan simpan token secara aman.\",\n  \"status\": \"Done\",\n  \"deadline\": \"2026-12-29\",\n  \"assignee_id\": 1,\n  \"assignee_name\": \"Andi Pratama\",\n  \"created_at\": \"2027-01-01T05:00:00Z\",\n  \"updated_at\": \"2027-01-01T05:30:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Task",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/tasks/11",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "11"
+              ]
+            },
+            "description": "Menghapus task berdasarkan ID."
+          },
+          "response": [
+            {
+              "name": "200 OK - Deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/11",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "11"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Task berhasil dihapus\"\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{base_url}}/api/tasks/9999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks",
+                    "9999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Task dengan id 9999 tidak ditemukan.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI Chatbot",
+      "description": "Fitur bonus AI Chatbot berbasis Google Gemini (google-genai SDK) dengan context injection real-time dan statistik pre-computed (Asia/Jakarta).",
+      "item": [
+        {
+          "name": "Ask AI Assistant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Tugas apa saja yang deadlinenya hari ini?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "chat"
+              ]
+            },
+            "description": "Mengirim pertanyaan bahasa alami (Indonesia/Inggris) tentang data task. Backend menyuntikkan data real-time PostgreSQL beserta statistik deterministik ke Gemini API."
+          },
+          "response": [
+            {
+              "name": "200 OK - AI Reply",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"Tugas apa saja yang deadlinenya hari ini?\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/chat",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "chat"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"reply\": \"Berikut tugas yang memiliki deadline hari ini (2027-01-01):\\n- Review Dokumentasi Postman Collection (Status: Todo, Assignee: Dina Wijaya)\\n- Optimasi UI Responsif Tabel Task (Status: In Progress, Assignee: Andi Pratama)\",\n  \"referenced_date\": \"2027-01-01\",\n  \"total_tasks\": 10\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity - Empty Message",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"   \"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/chat",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "chat"
+                  ]
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"message: Value error, Pesan pertanyaan tidak boleh kosong.\"\n}"
+            },
+            {
+              "name": "503 Service Unavailable - Missing GEMINI_API_KEY",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"Berapa jumlah task yang sudah selesai?\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/chat",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "chat"
+                  ]
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"GEMINI_API_KEY belum dikonfigurasi. Tambahkan GEMINI_API_KEY pada file backend/.env lalu restart server backend.\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

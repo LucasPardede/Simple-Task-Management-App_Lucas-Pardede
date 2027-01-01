@@ -1,0 +1,38 @@
+// Simple Task Management App - ERD (DBML for dbdiagram.io)
+// Paste this entire file into https://dbdiagram.io/d to visualize and export (PDF/PNG/JPG).
+
+Project SimpleTaskManagementApp {
+  database_type: 'PostgreSQL'
+  Note: 'Relasi One-to-Many (1:N): 1 user dapat menjadi assignee untuk banyak task. Sinkron 100% dengan backend/db/schema.sql dan SQLAlchemy models.'
+}
+
+Table users {
+  id serial [pk, increment]
+  name varchar(100) [not null]
+  email varchar(150) [unique, not null]
+  password_hash text [not null, note: 'Di-hash menggunakan bcrypt; tidak pernah diekspos di response API']
+  created_at timestamptz [not null, default: `NOW()`]
+
+  Note: 'Menyimpan data akun pengguna untuk autentikasi JWT dan daftar assignee task.'
+}
+
+Table tasks {
+  id serial [pk, increment]
+  title varchar(200) [not null]
+  description text [default: '']
+  status varchar(20) [not null, default: 'Todo', note: "CHECK (status IN ('Todo', 'In Progress', 'Done'))"]
+  deadline date [not null]
+  assignee_id int [null, note: 'FK ke users.id; NULL jika task belum ditugaskan atau user dihapus']
+  created_at timestamptz [not null, default: `NOW()`]
+  updated_at timestamptz [not null, default: `NOW()`, note: 'Selalu diperbarui setiap ada update task atau perubahan status']
+
+  indexes {
+    status [name: 'idx_tasks_status']
+    deadline [name: 'idx_tasks_deadline']
+    assignee_id [name: 'idx_tasks_assignee_id']
+  }
+
+  Note: 'Menyimpan data tugas (task) beserta status, deadline, dan relasi ke assignee.'
+}
+
+Ref: tasks.assignee_id > users.id [delete: set null]
