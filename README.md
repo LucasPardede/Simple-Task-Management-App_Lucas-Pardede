@@ -15,7 +15,7 @@ Dilengkapi dengan autentikasi JWT, operasi CRUD lengkap, tampilan **Kanban Board
 ![Tampilan Dashboard Kanban Board](docs/screenshots/board.jpg)
 
 ### Ask AI ( Chatbot )
-![Tampilan Ask AI ( Chatbot )](docs/screenshots/AskAI.png)
+![Tampilan Ask AI ( Chatbot )](docs/screenshots/Ask AI.png)
 
 ---
 
