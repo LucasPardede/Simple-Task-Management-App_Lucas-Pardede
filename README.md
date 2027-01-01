@@ -2,7 +2,14 @@
 
 Aplikasi manajemen tugas (*Task Management*) full-stack untuk kebutuhan **Technical Test Front-End & Back-End Developer Intern — Moonlay Technologies**.
 
-Dilengkapi dengan autentikasi JWT, operasi CRUD lengkap, filter & pencarian, tampilan responsif, dokumentasi API (**Postman Collection v2.1**), rancangan database (**ERD DBML**), serta **fitur bonus AI Chatbot** berbasis **Google Gemini API (`google-genai`)**.
+Dilengkapi dengan autentikasi JWT, operasi CRUD lengkap, tampilan **Kanban Board (drag-and-drop)**, **Grouped List View**, **Timeline / Jadwal**, filter tim dinamis, dokumentasi API (**Postman Collection v2.1**), rancangan database (**ERD DBML**), serta **fitur bonus AI Chatbot stateless** berbasis **Google Gemini API (`google-genai`)**.
+
+---
+
+## Preview Tampilan
+
+### Dashboard & Kanban Board
+![Tampilan Dashboard Kanban Board](docs/screenshots/board.jpg)
 
 ---
 
