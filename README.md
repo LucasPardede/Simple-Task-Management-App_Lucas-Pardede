@@ -8,7 +8,10 @@ Dilengkapi dengan autentikasi JWT, operasi CRUD lengkap, tampilan **Kanban Board
 
 ## Preview Tampilan
 
-### Dashboard & Kanban Board
+### Halaman Login (`/login`)
+![Tampilan Halaman Login](docs/screenshots/login.jpg)
+
+### Dashboard & Kanban Board (`/`)
 ![Tampilan Dashboard Kanban Board](docs/screenshots/board.jpg)
 
 ---
