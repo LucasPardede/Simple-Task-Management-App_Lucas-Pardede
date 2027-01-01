@@ -58,8 +58,10 @@ Simple-Task-Management-App_Lucas-Pardede/
 │   ├── package.json
 │   └── .env.example
 ├── docs/
+│   ├── erd.png                    # Diagram ERD siap lihat/lampirkan
+│   ├── erd.dbml                   # Kode DBML siap tempel ke dbdiagram.io
 │   ├── postman_collection.json    # Postman Collection v2.1 lengkap
-│   └── erd.dbml                   # Kode DBML siap tempel ke dbdiagram.io
+│   └── screenshots/               # Screenshot preview UI (login.jpg, board.jpg)
 ├── docker-compose.yml             # PostgreSQL 16 + volume + healthcheck
 ├── .gitignore
 └── README.md
@@ -207,9 +209,11 @@ Cara import & menguji:
 
 ---
 
-## Rancangan ERD (DBML)
+## Rancangan ERD (PNG & DBML)
 
-File: [`docs/erd.dbml`](docs/erd.dbml)
+File: [`docs/erd.png`](docs/erd.png) | [`docs/erd.dbml`](docs/erd.dbml)
+
+![Entity Relationship Diagram Simple Task Management App](docs/erd.png)
 
 Skema database memiliki relasi **One-to-Many (1:N)**:
 - `users (1) — (N) tasks` melalui `tasks.assignee_id REFERENCES users(id) ON DELETE SET NULL`.
